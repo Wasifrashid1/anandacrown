@@ -9,6 +9,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import MobileStickyBar from '@/components/MobileStickyBar';
+import { submitLead } from '@/lib/leadSubmission';
 
 const floorPlanData = [
   {
@@ -76,7 +77,7 @@ const FloorPlans = () => {
     setSelectedImage(null);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!formData.name.trim() || !formData.phone.trim()) {
@@ -100,6 +101,13 @@ const FloorPlans = () => {
     }
 
     setIsSubmitting(true);
+
+    await submitLead({
+      name: formData.name.trim(),
+      phone: cleanPhone,
+      cta: 'floor_plans_viewer',
+      flatType: formData.unitType,
+    });
 
     const message = `Name: ${formData.name.trim()}
 Phone: ${formData.phone.trim()}

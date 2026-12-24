@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { submitLead } from '@/lib/leadSubmission';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 export type CTAType = 
@@ -45,17 +46,6 @@ export function getStoredLeads(): LeadEntry[] {
   } catch { return []; }
 }
 
-async function appendLead(entry: LeadEntry) {
-  try {
-    await fetch(import.meta.env.VITE_GOOGLE_SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify(entry),
-    });
-  } catch (err) {
-    console.error("Lead save failed", err);
-  }
-}
-
 // ─── Provider ───────────────────────────────────────────────────────────────
 export const LeadCaptureProvider = ({ children }: { children: ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -81,7 +71,7 @@ export const LeadCaptureProvider = ({ children }: { children: ReactNode }) => {
       setPhoneError('');
       // Auto-save if both fields filled
       if (valid && formData.name.trim() && pendingCTA) {
-        await appendLead({
+        await submitLead({
           name: formData.name.trim(),
           phone: clean,
           timestamp: new Date().toISOString(),
@@ -91,7 +81,7 @@ export const LeadCaptureProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) return;
     const clean = formData.phone.replace(/\D/g, '').slice(-10);
@@ -101,10 +91,14 @@ export const LeadCaptureProvider = ({ children }: { children: ReactNode }) => {
     }
     setIsSubmitting(true);
 
-    // Save lead (may duplicate the auto-save – appendLead is idempotent by timestamp)
-  
+    await submitLead({
+      name: formData.name.trim(),
+      phone: clean,
+      timestamp: new Date().toISOString(),
+      cta: pendingCTA?.type || 'unknown',
+    });
 
-// Close modal, then fire original CTA action
+    // Close modal, then fire original CTA action
     const action = pendingCTA?.action;
     setIsOpen(false);
     setPendingCTA(null);

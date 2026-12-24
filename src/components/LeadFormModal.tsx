@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, Download, Calendar } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { submitLead } from '@/lib/leadSubmission';
 
 interface LeadFormModalProps {
   isOpen: boolean;
@@ -36,7 +37,7 @@ const LeadFormModal = ({ isOpen, onClose, type }: LeadFormModalProps) => {
 
   const phoneNumber = '9779799705';
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     // Validate required fields
@@ -62,6 +63,15 @@ const LeadFormModal = ({ isOpen, onClose, type }: LeadFormModalProps) => {
     }
 
     setIsSubmitting(true);
+
+    await submitLead({
+      name: formData.name.trim(),
+      phone: cleanPhone,
+      cta: type === 'download-brochure' ? 'download_brochure' : 'book_visit',
+      city: formData.city,
+      flatType: formData.flatType,
+      budget: formData.budget,
+    });
 
     // Build WhatsApp message
     const actionText = type === 'download-brochure' ? 'download brochure' : 'book a site visit';

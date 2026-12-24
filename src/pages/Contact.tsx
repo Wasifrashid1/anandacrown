@@ -10,6 +10,7 @@ import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import MobileStickyBar from '@/components/MobileStickyBar';
 import LeadFormModal from '@/components/LeadFormModal';
+import { submitLead } from '@/lib/leadSubmission';
 
 const budgetOptions = [
   '1 to 2 Crore',
@@ -40,7 +41,7 @@ const Contact = () => {
   const phoneNumber = '9779799705';
   const directWhatsappLink = `https://wa.me/${phoneNumber}?text=${encodeURIComponent('Hello, I am interested in Ananda Crown Mohali. Please share details.')}`;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!formData.name.trim()) {
@@ -61,6 +62,15 @@ const Contact = () => {
     }
 
     setIsSubmitting(true);
+
+    await submitLead({
+      name: formData.name.trim(),
+      phone: cleanPhone,
+      cta: 'contact_page_site_visit_form',
+      city: formData.city,
+      flatType: formData.flatType,
+      budget: formData.budget,
+    });
 
     const message = `New Site Visit Enquiry – Ananda Crown Mohali
 

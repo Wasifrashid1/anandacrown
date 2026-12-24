@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { submitLead } from '@/lib/leadSubmission';
 
 const flatTypeOptions = [
   '3 BHK',
@@ -65,17 +66,6 @@ const AutoPopupLeadForm = () => {
      sessionStorage.setItem('ananda-crown-dismiss-count', newCount.toString());
    };
 
-  async function appendLead(entry) {
-  try {
-    await fetch(import.meta.env.VITE_GOOGLE_SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify(entry),
-    });
-  } catch (err) {
-    console.error("Lead save failed", err);
-  }
-}
- 
    const handleSubmit = async (e: React.FormEvent) => {
      e.preventDefault();
      
@@ -103,18 +93,18 @@ const AutoPopupLeadForm = () => {
 
      const data = {
        name: formData.name.trim(),
-       phone: formData.phone.trim(),
-       timestamp: new Date(),
+       phone: cleanPhone,
+       timestamp: new Date().toISOString(),
        cta: "Lead Form",
        city: formData.city.trim(),
-       flattype: formData.flatType.trim(),
+       flatType: formData.flatType.trim(),
        budget: formData.budget.trim(),
      }
 
     setIsSubmitting(true);
 
       try {
-        await appendLead(data);
+        await submitLead(data);
       } catch (err) {
         console.error(err);
       }

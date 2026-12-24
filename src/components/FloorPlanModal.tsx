@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, ChevronLeft, ChevronRight, ArrowLeft, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { submitLead } from '@/lib/leadSubmission';
 
 interface FloorPlanModalProps {
   isOpen: boolean;
@@ -102,7 +103,7 @@ const FloorPlanModal = ({ isOpen, onClose, initialPlanIndex = 0 }: FloorPlanModa
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!formData.name.trim() || !formData.phone.trim()) {
@@ -129,6 +130,13 @@ const FloorPlanModal = ({ isOpen, onClose, initialPlanIndex = 0 }: FloorPlanModa
 
     const currentPlan = floorPlans[currentIndex];
     const unitType = formData.flatType || currentPlan.type;
+
+    await submitLead({
+      name: formData.name.trim(),
+      phone: cleanPhone,
+      cta: 'floor_plan_modal',
+      flatType: unitType,
+    });
     
     // WhatsApp message in EXACT required format
     const message = `Name: ${formData.name.trim()}

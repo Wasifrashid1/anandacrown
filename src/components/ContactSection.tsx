@@ -5,6 +5,7 @@ import { Phone, Mail, MapPin, Send, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import LeadFormModal from './LeadFormModal';
 import { useLeadCapture } from '@/contexts/LeadCaptureContext';
+import { submitLead } from '@/lib/leadSubmission';
 
 const budgetOptions = [
   '1 to 2 Crore',
@@ -56,7 +57,7 @@ const ContactSection = () => {
     return () => window.removeEventListener('scrollToContact', handleScrollToContact);
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     // Validate required fields - only name and phone are truly required
@@ -91,6 +92,15 @@ const ContactSection = () => {
     }
 
     setIsSubmitting(true);
+
+    await submitLead({
+      name: formData.name.trim(),
+      phone: cleanPhone,
+      cta: 'site_visit_form',
+      city: formData.city,
+      flatType: formData.flatType,
+      budget: formData.budget,
+    });
 
     // Build WhatsApp message - EXACT format as specified
     const message = `New Site Visit Enquiry – Ananda Crown Mohali
